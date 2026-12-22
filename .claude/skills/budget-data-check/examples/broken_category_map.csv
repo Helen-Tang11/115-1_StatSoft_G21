@@ -1,0 +1,59 @@
+source,category_raw,group,note
+A,Market,essential,超市/日用品
+A,Business lunch,essential,上班午餐
+A,Transport,essential,大眾運輸
+A,Phone,essential,手機費（金額小且頻繁，視為變動必要支出）
+A,Health,essential,醫療
+A,Learning,essential,學習
+A,Fuel,essential,燃料
+A,Communal,fixed,公共事業費（月初可預知）
+A,Coffe,nonessential,咖啡（原始拼字錯誤保留）
+A,Restuarant,nonessential,餐廳（原始拼字錯誤保留）
+A,Taxi,nonessential,計程車
+A,Clothing,nonessential,服飾
+A,Events,nonessential,活動
+A,Tech,nonessential,3C 產品
+A,Travel,nonessential,旅行
+A,joy,nonessential,娛樂
+A,Film/enjoyment,nonessential,娛樂
+A,Motel,nonessential,住宿
+A,Rent Car,nonessential,租車
+A,Other,nonessential,用途不明，保守歸為非必要
+A,business_expenses,transfer,公務支出（可能報帳），不計入個人消費
+B,Food,essential,食物
+B,Public transport,essential,大眾運輸
+B,Health,essential,醫療
+B,University,essential,學校
+B,Fines,essential,罰款（已發生即無法避免）
+B,Job,essential,工作相關支出
+B,Cafe,nonessential,咖啡廳
+B,Taxi,nonessential,計程車
+B,Gifts,nonessential,禮物
+B,Leisure,nonessential,休閒
+B,Bought for myself,nonessential,自用購物
+B,Clothes,nonessential,服飾
+B,Other,nonessential,用途不明，保守歸為非必要（含單筆 1156）
+B,Loan given,transfer,借款給他人，非消費
+C,Survival,essential,原始分類：生存必要
+C,Unexpected,essential,原始分類：意外支出（無法事先刪減）
+C,Optional,nonessential,原始分類：可選支出
+C,Obligation,fixed,原始分類：房租、還債、保險等固定義務
+D,Groceries,essential,
+D,Doctor,essential,
+D,Fueling,essential,
+D,Coffee,nonessential,
+D,Restaurant,nonessential,
+D,Clothes,nonessential,
+D,Entertainment,nonessential,
+D,Furnishings,nonessential,
+D,Gifts,nonessential,
+D,Donation,nonessential,
+D,Taxi,nonessential,
+D,Rent,fixed,
+D,Gas/Electrics,fixed,
+D,Phone,fixed,
+D,Cash loan,transfer,
+D,Data with Decision,income,薪資
+D,Teachable,income,被動收入
+D,YouTube,income,被動收入
+B,Cafe,essential,（故意製造的重複鍵）

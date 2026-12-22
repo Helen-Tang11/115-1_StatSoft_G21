@@ -1,0 +1,13 @@
+# 未授權重新散布的原始資料：請依 README 自行下載
+data/raw/C_expenses_PHP_2020_2022.xlsx
+data/raw/D_income_expense_2021.xlsx
+# 處理後的資料含 C、D 的逐筆交易，由 01_clean.py 重建，不上傳
+data/processed/
+
+# 環境與暫存
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+*.Rhistory
+.RData

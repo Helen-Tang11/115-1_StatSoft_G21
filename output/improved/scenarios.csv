@@ -1,0 +1,24 @@
+source,plan,p_exceed,change,delay_days_all,delay_days_if_over
+A,no change,0.439,0.0,0.0,0.0
+A,all nonessential -10%,0.342,-0.097,0.572,1.302
+A,top-3 variance categories -20%,0.408,-0.031,0.236,0.538
+A,"daily cap, fully obeyed",0.064,-0.375,2.868,6.528
+A,"daily cap, half obeyed",0.203,-0.237,1.564,3.561
+A,restaurants and coffee -20%,0.327,-0.112,0.587,1.337
+B,no change,0.504,0.0,0.0,0.0
+B,all nonessential -10%,0.443,-0.062,0.609,1.208
+B,top-3 variance categories -20%,0.459,-0.045,0.57,1.13
+B,"daily cap, fully obeyed",0.026,-0.478,5.348,10.607
+B,"daily cap, half obeyed",0.294,-0.211,2.712,5.378
+B,restaurants and coffee -20%,0.476,-0.028,0.208,0.413
+C,no change,0.602,0.0,0.0,0.0
+C,all nonessential -10%,0.574,-0.029,0.592,0.983
+C,top-3 variance categories -20%,0.582,-0.021,0.618,1.027
+C,"daily cap, fully obeyed",0.245,-0.358,4.569,7.585
+C,"daily cap, half obeyed",0.46,-0.143,2.643,4.387
+D,no change,0.436,0.0,0.0,0.0
+D,all nonessential -10%,0.345,-0.091,0.699,1.602
+D,top-3 variance categories -20%,0.332,-0.104,0.814,1.866
+D,"daily cap, fully obeyed",0.011,-0.425,2.413,5.532
+D,"daily cap, half obeyed",0.124,-0.312,1.995,4.574
+D,restaurants and coffee -20%,0.395,-0.041,0.288,0.661

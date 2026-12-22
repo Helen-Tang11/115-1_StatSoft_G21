@@ -1,0 +1,61 @@
+source,key,category
+A,Restuarant,餐飲外食
+A,Coffe,餐飲外食
+A,Business lunch,餐飲外食
+B,Cafe,餐飲外食
+B,Food,餐飲外食
+C,Food/Drinks,餐飲外食
+C,Eating/Going Out,餐飲外食
+D,Restaurant,餐飲外食
+D,Coffee,餐飲外食
+A,Market,超市與日用品
+C,Grocery,超市與日用品
+C,Personal care items (drugstore),超市與日用品
+D,Groceries,超市與日用品
+A,Transport,交通
+A,Taxi,交通
+A,Fuel,交通
+A,Rent Car,交通
+B,Public transport,交通
+B,Taxi,交通
+C,Transportation,交通
+D,Taxi,交通
+D,Fueling,交通
+A,Clothing,服飾與購物
+A,Tech,服飾與購物
+B,Clothes,服飾與購物
+B,Bought for myself,服飾與購物
+C,Clothing/Shoes/Personal Items,服飾與購物
+D,Clothes,服飾與購物
+C,Home,居家用品
+D,Furnishings,居家用品
+A,Events,娛樂休閒與旅遊
+A,Film/enjoyment,娛樂休閒與旅遊
+A,joy,娛樂休閒與旅遊
+A,Sport,娛樂休閒與旅遊
+A,Travel,娛樂休閒與旅遊
+A,Motel,娛樂休閒與旅遊
+B,Leisure,娛樂休閒與旅遊
+C,Entertainment/Subscriptions,娛樂休閒與旅遊
+C,Cable,娛樂休閒與旅遊
+D,Entertainment,娛樂休閒與旅遊
+A,Health,醫療健康
+B,Health,醫療健康
+C,Healthcare,醫療健康
+C,Health Insurance,醫療健康
+D,Doctor,醫療健康
+A,Learning,學習與教育
+B,University,學習與教育
+C,Magazines/Newspapers/Books,學習與教育
+A,Phone,通訊
+C,Phone/Internet,通訊
+B,Gifts,禮物與捐款
+D,Gifts,禮物與捐款
+D,Donation,禮物與捐款
+A,Other,其他
+B,Other,其他
+B,Fines,其他
+B,Job,其他
+C,Bank fees,其他
+C,Others,其他
+C,Hair Cut,其他

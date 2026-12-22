@@ -1,0 +1,5 @@
+profile,day,n,brier_preset,brier_baseline,mean_predicted_probability,exceed_rate,mean_preset_total_twd
+typical,5,60,0.2372,0.2474,0.5072,0.5,27553.3333
+typical,10,60,0.2257,0.2474,0.4824,0.5,27553.3333
+typical,15,60,0.1846,0.2474,0.5278,0.5,27553.3333
+typical,20,60,0.1696,0.2474,0.4874,0.5,27553.3333

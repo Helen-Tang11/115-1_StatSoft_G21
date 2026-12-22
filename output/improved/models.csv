@@ -1,0 +1,17 @@
+model,brier,coverage90
+mc_iid_6,0.166,0.882
+mc_weekday_6,0.166,0.879
+mc_iid_all,0.167,0.864
+mc_week_6,0.167,0.855
+mc_weekday_all,0.167,0.862
+mc_month_all,0.169,0.908
+mc_week_all,0.169,0.849
+mc_month_6,0.169,0.91
+mc_auto,0.172,0.89
+mc_iid_12,0.173,0.892
+mc_weekday_12,0.173,0.881
+mc_month_12,0.175,0.919
+mc_week_12,0.176,0.862
+linear_prob,0.195,
+base_rate,0.224,
+linear_01,0.283,

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>這個月會不會超支</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 冷靜、像記帳 App 的結算頁，數字說話，不嚇人也不哄人
+   IDEA: 月底對帳單——左邊填這個月的帳，右邊一張薄荷色的結算卡
+   PICTURE: 結算卡上的大字超支機率 + 下方月底總額分布長條圖與預算線
+   COLOUR and TYPE: 黑白 + 薄荷 #b8f5d0 色塊；Space Grotesk 數字、Noto Sans TC 中文
+   LAYOUT: 標題 → 輸入 | 結算卡 兩欄 → 全寬分布圖 → 方法說明；600px 以下改單欄 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b10);--ink:light-dark(#0b0b10,#f2f2f2);--sub:light-dark(#5c5c66,#a3a3ad);
+--line:light-dark(#e4e4e8,#2a2a33);--mint:light-dark(#b8f5d0,#0f2a1d);--mintInk:light-dark(#0b0b10,#b8f5d0);--field:light-dark(#f6f6f8,#16161d);
+--bar:light-dark(#0b0b10,#e6e6e6);--over:light-dark(#d9480f,#ff8a4c);--warn:light-dark(#c2410c,#fb923c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,4.2vw,46px)/1.08 "Space Grotesk","Noto Sans TC",sans-serif;margin:0 0 8px;text-wrap:balance}
+h2{font:700 22px/1.2 "Space Grotesk","Noto Sans TC",sans-serif;margin:0 0 12px}
+.lede{color:var(--sub);margin:0;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:28px}
+form{padding:clamp(20px,3vw,36px);display:grid;gap:18px;align-content:start}
+label{display:grid;gap:6px;font-weight:500;font-size:15px}
+.hint{color:var(--sub);font-weight:400;font-size:13px}
+input[type=number],input[type=date],select{font:16px Inter,sans-serif;height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);width:100%}
+input:focus-visible,button:focus-visible,.chip input:focus-visible+span{outline:3px solid var(--over);outline-offset:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:block}.chip input{position:absolute;opacity:0}
+.chip span{display:block;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px;line-height:1.35}
+.chip input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.toggle{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.toggle input{width:22px;height:22px;accent-color:var(--over)}
+button{font:600 16px Inter,"Noto Sans TC",sans-serif;min-height:46px;padding:0 20px;border-radius:10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.card{background:var(--mint);color:var(--mintInk);padding:clamp(20px,3vw,40px);display:grid;gap:22px;align-content:start}
+.big{font:700 clamp(64px,10vw,120px)/0.95 "Space Grotesk",sans-serif;letter-spacing:-0.02em}
+.big small{font-size:0.4em}
+.verdict{font-size:18px;font-weight:500;margin-top:6px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;border-top:1px solid color-mix(in srgb,var(--mintInk) 25%,transparent);padding-top:18px}
+.kv dt{font-size:13px;opacity:.75}.kv dd{margin:2px 0 0;font:700 22px/1.2 "Space Grotesk","Noto Sans TC",sans-serif}.kv dd small{display:block;font:500 14px/1.4 Inter,"Noto Sans TC",sans-serif;opacity:.8}
+.err{color:var(--warn);font-weight:500;min-height:1.5em;margin:0}
+.fig{position:relative;min-height:280px;margin-top:8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap;opacity:0;transition:opacity .1s}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;opacity:.8}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+details{border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details p,details li{color:var(--sub);max-width:72ch}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.card{order:-1}}
+@media(prefers-reduced-motion:reduce){.tip{transition:none}}
+.cats{border:0;padding:0;margin:0;display:grid;gap:4px}.cats legend{font-weight:500;font-size:15px;margin-bottom:6px}
+.cat{display:grid;gap:6px;padding:10px 0;border-top:1px solid color-mix(in srgb,currentColor 12%,transparent)}
+.custom-panel{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.category-options{display:grid;gap:8px;margin-top:8px}
+.category-total{font-weight:700;margin:12px 0 4px;padding-top:10px;border-top:1px solid var(--line)}
+.category-add{min-height:42px;margin-top:8px}
+.custom-category{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.65fr) auto;gap:8px;align-items:end;padding:10px 0;border-top:1px solid var(--line)}
+.custom-category label{font-size:13px;gap:4px}
+.custom-category input{height:42px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--ink);width:100%;font:15px Inter,"Noto Sans TC",sans-serif}
+.custom-category button{min-height:42px;padding:0 12px;font-size:13px}
+@media(max-width:520px){.custom-category{grid-template-columns:1fr 1fr}.custom-category .custom-name{grid-column:1/-1}.custom-category button{justify-self:start}}
+.category-option{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:1fr;gap:8px}
+.category-pick{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600}
+.category-pick input{width:20px;height:20px;accent-color:var(--over)}
+.category-amount{display:none;max-width:240px}
+.category-option.selected .category-amount{display:grid}
+.category-amount input{height:42px}
+.custom-panel summary{font-weight:700;min-height:40px}
+.custom-panel p{margin:4px 0 10px}
+.cname{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}.amt{max-width:10rem}
+</style>
+</head>
+<body>
+<main>
+<section class="band">
+  <h1>這個月，會超出預算嗎？</h1>
+  <p class="lede">輸入本月預算、今天日期與目前已花金額；也可以展開「類別」選擇消費項目並輸入金額，估算月底超支風險。</p>
+
+  <div class="grid">
+    <form id="f" novalidate>
+      <label>本月預算<input id="budget" type="number" min="1" step="any" inputmode="decimal" value="10000"></label>
+      <label>今天日期<input id="date" type="date"><span class="hint">「已經花了」包含今天</span></label>
+      <label>到今天已經花了<input id="spent" type="number" min="0" step="any" inputmode="decimal" value="3000"></label>
+      <details class="custom-panel">
+        <summary>類別（選填）：本月各類預計花多少</summary>
+        <p class="hint">這裡填的是<strong>預計</strong>，不是已經花的錢：勾選類別後，填你預計<strong>整個月</strong>在該類別總共會花多少（元，包含已經花掉的部分）。例如這個月外食大概 6,000 元，就填 6,000。這個金額只用來調整接下來每天的支出型態，<strong>不會</strong>加進「到今天已經花了」。沒有勾選的類別沿用典型參考金額；完全不勾選時使用原本的整體模擬。</p>
+        <div id="categoryOptions" class="category-options"></div>
+        <div id="customCategories"></div>
+        <button type="button" class="category-add" id="addCategory">＋ 新增類別</button>
+        <div class="category-total">本月類別預計總額：<span id="categoryTotal">0</span> 元</div>
+      </details>
+      <p class="err" id="err" role="alert" aria-live="polite"></p>
+      <label class="toggle"><input id="cut" type="checkbox"> 接下來非必要支出少花 10%</label>
+      <button type="button" id="again">重新模擬</button>
+    </form>
+
+    <div class="card" aria-live="polite">
+      <div>
+        <div style="font-size:15px;opacity:.8">月底超出預算的機率</div>
+        <div class="big" id="p">–</div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+      <dl class="kv">
+        <div><dt>剩下每天平均還能花</dt><dd id="allow">–</dd></div>
+        <div><dt>月底總支出（90% 區間）</dt><dd id="range">–</dd></div>
+        <div><dt>若超支，最可能發生在</dt><dd id="dep">–</dd></div>
+        <div><dt>簡單外推（目前日均 × 天數）</dt><dd id="lin">–</dd></div>
+      </dl>
+      <div>
+        <h2 style="font-size:17px;margin-bottom:8px">月底總支出的一萬種可能</h2>
+        <div class="legend"><span><i style="background:var(--bar)"></i>沒有超支</span><span><i style="background:var(--over)"></i>超出預算</span><span><i style="background:var(--mintInk);height:3px"></i>預算線</span></div>
+        <div class="fig" id="fig"><svg id="svg" role="img" aria-label="月底總支出分布長條圖"></svg><div class="tip" id="tip"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+
+  <details>
+    <summary>這是怎麼算的？限制是什麼？</summary>
+    <ol>
+      <li>每次模擬先抽出一個歷史月份，再從該月有放回地隨機抽取每日支出，代表本月剩下的日子，重複 10,000 次。這是「以月份為條件的每日 bootstrap」，只保留月份整體支出水準，不保留原始日期順序或完整月內支出序列。</li>
+      <li>各類別的歷史日支出會乘上「你輸入的月金額 ÷ 該類別在資料中的平均月支出」，同一個歷史月份的所有類別一起抽，所以類別之間「同月一起偏多」的關係會保留。類別金額是「本月預計總支出」，只用來調整接下來每天的支出型態，不會加進已花金額。沒有勾選的類別，以「典型參考金額」（最多四份來源資料中，各來源該類別平均月支出的中位數）作為預設支出型態，再以主計總處 114 年一人戶（扣除住宅與保險）每月消費換算成新台幣。這個典型參考金額是來源型示意參考值，不是具代表性的個人或家庭預算；各類別涵蓋率不同，且各類別中位數相加不等於任何實際個人的典型總預算。請優先輸入自己的金額。</li>
+      <li>超支機率 = 10,000 次中月底總額超過預算的比例。在 68 個歷史月份的回測中，第 10 天預測的 Brier score 為 0.214，機率版線性外推為 0.254（越低越準）。</li>
+      <li>理想化使用者輸入的驗證：用其他來源資料換算目標來源的歷史類別平均金額，再預測目標來源月底；第 10 天 Brier 為 __L10__，過去超支比例為 __B10__。這是假設輸入金額準確的理想情況。</li>
+      <li>網站預設值驗證：另以每個測試月之前可取得的資料，重新產生「典型參考金額」，再逐月回測；第 10 天 Brier 為 __PTM10__。這驗證的是預設產生規則，不代表已驗證真實使用者的選擇。研究目前沒有真實使用者的自填金額與月底結算紀錄，因此實際使用者表現仍待收集資料。</li>
+      <li>限制：假設同一個月內的每天彼此獨立、未來和過去的消費模式相同；固定支出（房租、還款）不在模擬內，請先從預算扣掉。結果是參考，不是保證。</li>
+    </ol>
+    <p>資料：A 為 2022–2025 年個人記帳（4,557 筆），B 為 2025 年白俄羅斯記帳，C 為 2020–2022 年菲律賓記帳，D 為 2021 年含收入的記帳。</p>
+  </details>
+</section>
+</main>
+
+<script>
+{
+const PROFILES = __PROFILES__;
+
+// SIM-START —— 純計算，無 DOM；tests/test_js_vs_python.py 會抽出這段用 Node 執行
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function simulate(o){
+  // o: {ess, non, scale, budget, spent, day, days, cut, n, seed, months}
+  const finite=v=>typeof v==="number"&&Number.isFinite(v);
+  if(!finite(o.budget)||o.budget<=0) throw new Error("budget");
+  if(!finite(o.spent)||o.spent<0) throw new Error("spent");
+  if(!Number.isInteger(o.day)||!Number.isInteger(o.days)||o.days<1||o.days>31||o.day<1||o.day>o.days) throw new Error("day");
+  if(!Number.isInteger(o.n)||o.n<=0) throw new Error("n");
+  if(!finite(o.cut)||o.cut<0||o.cut>1) throw new Error("cut");
+  if(!finite(o.scale)||o.scale<=0) throw new Error("scale");
+  if(!Number.isInteger(o.seed)) throw new Error("seed");
+  if(!o.ess||!o.non||o.ess.length===0||o.ess.length!==o.non.length) throw new Error("pool");
+  if(Array.from(o.ess).some(v=>!finite(v)||v<0)||Array.from(o.non).some(v=>!finite(v)||v<0)) throw new Error("pool");
+  if(!Array.isArray(o.months)||o.months.length===0||o.months.some(g=>!Array.isArray(g)||g.length===0||g.some(r=>!Number.isInteger(r)||r<0||r>=o.ess.length))) throw new Error("months");
+  const rnd=mulberry32(o.seed), rem=o.days-o.day, k=1-o.cut, M=o.months;
+  const totals=new Float64Array(o.n), dep=new Float64Array(o.n);
+  let over=0;
+  for(let i=0;i<o.n;i++){
+    let tot=o.spent, d=tot>o.budget?o.day:NaN;
+    const g=M[Math.floor(rnd()*M.length)];  // 先抽一個歷史月份，再從該月抽天
+    for(let j=1;j<=rem;j++){
+      const r=g[Math.floor(rnd()*g.length)];
+      tot+=(o.ess[r]+o.non[r]*k)*o.scale;
+      if(d!==d&&tot>o.budget) d=o.day+j;
+    }
+    if(!Number.isFinite(tot)) throw new Error("result");
+    totals[i]=tot; dep[i]=d; if(tot>o.budget) over++;
+  }
+  return {p:over/o.n, totals, dep};
+}
+function series(P,amt){
+  // 依選取類別的歷史每日支出模式縮放，保留同一歷史月份各類別的共同變動。
+  const n=P.y[0].length, ess=new Float64Array(n), non=new Float64Array(n);
+  P.cats.forEach((c,i)=>{
+    const k=c.mu>0?amt[i]/c.mu:0, target=c.g?non:ess;
+    for(let r=0;r<n;r++) target[r]+=k*P.y[i][r];
+  });
+  return {ess,non};
+}
+function categoryAmounts(cats,chosen,customTotal){
+  // 類別金額 = 使用者對「本月該類別總支出」的預計。只用來決定未來每日支出的型態與規模，
+  // 不加進「到今天已經花了」。沒有勾選的類別維持典型參考金額（c.typ）；自訂類別依各類別平均月支出比例分攤。
+  if(!Array.isArray(cats)||cats.length===0) throw new Error("category_amounts");
+  const amt=cats.map(c=>c.typ);
+  for(const [name,v] of Object.entries(chosen||{})){
+    const i=cats.findIndex(c=>c.n===name);
+    if(i<0||!Number.isFinite(v)||v<0) throw new Error("category_amounts");
+    amt[i]=v;
+  }
+  const ct=customTotal||0;
+  if(!Number.isFinite(ct)||ct<0) throw new Error("category_amounts");
+  if(ct>0){const base=cats.reduce((a,c)=>a+c.mu,0); cats.forEach((c,i)=>{amt[i]+=base>0?ct*c.mu/base:0;});}
+  return amt;
+}
+function quantile(sorted,q){const i=(sorted.length-1)*q,lo=Math.floor(i),hi=Math.ceil(i);return sorted[lo]+(sorted[hi]-sorted[lo])*(i-lo)}
+function basicMetrics(budget,spent,day,days){
+  if(!Number.isFinite(budget)||budget<=0||!Number.isFinite(spent)||spent<0||!Number.isInteger(day)||!Number.isInteger(days)||days<1||days>31||day<1||day>days) throw new Error("basic_metrics");
+  const remainingDays=days-day;
+  return {dailyAllowance:remainingDays>0?(budget-spent)/remainingDays:null,currentDailyAverage:spent/day,projectedMonthEnd:spent/day*days,remainingDays};
+}
+// SIM-END
+
+const $=id=>document.getElementById(id);
+const fmt=x=>Math.round(x).toLocaleString("zh-TW");
+let seed=20251203, last=null;
+
+const P=PROFILES;
+const VISIBLE_CATEGORIES=["餐飲外食","服飾與購物","娛樂休閒與旅遊","醫療健康","學習與教育"];
+const categoryProfiles=VISIBLE_CATEGORIES.map(name=>P.cats.find(c=>c.n===name)).filter(Boolean);
+const categoryOptions=$("categoryOptions"), customCategories=$("customCategories");
+categoryOptions.innerHTML=categoryProfiles.map((c,i)=>`<div class="category-option" data-index="${i}">
+  <label class="category-pick"><input type="checkbox" class="category-check" value="${i}"><span>${c.n}</span></label>
+  <label class="category-amount">本月預計（元）<input class="category-value" type="number" min="0" step="any" inputmode="decimal" value="0" aria-label="${c.n}本月預計金額（元）"></label>
+</div>`).join("");
+let customId=0;
+$("budget").value=Math.round(P.cats.reduce((a,c)=>a+c.typ,0)/1000)*1000; // 保留原本預算預設值
+const now=new Date();
+$("date").value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+
+function run(){
+  const B=+$("budget").value, S=+$("spent").value;
+  const selectedRows=Array.from(categoryOptions.querySelectorAll(".category-option")).filter(row=>row.querySelector(".category-check").checked);
+  const selectedAmounts=selectedRows.map(row=>({index:+row.dataset.index,amount:Number(row.querySelector(".category-value").value)}));
+  const customRows=Array.from(customCategories.querySelectorAll(".custom-category"));
+  const customAmounts=customRows.map(row=>({name:row.querySelector(".custom-name input").value.trim(),amount:Number(row.querySelector(".custom-amount input").value)}));
+  const allAmounts=[...selectedAmounts.map(c=>c.amount),...customAmounts.map(c=>c.amount)];
+  const M=allAmounts.reduce((a,b)=>a+(Number.isFinite(b)?b:0),0);
+  $("categoryTotal").textContent=fmt(M)+(Number.isFinite(B)&&B>0&&M>B?"（已超過本月預算）":"");
+  const parts=$("date").value.split("-").map(Number);
+  $("err").textContent="";
+  // 每次輸入先清除舊結果，避免無效輸入時畫面保留上一組數字。
+  ["p","allow","range","dep","lin"].forEach(id=>$(id).textContent="–");
+  $("verdict").textContent=""; last=null; svg.innerHTML="";
+  if(!Number.isFinite(B)||B<=0||!Number.isFinite(S)||S<0||!Number.isFinite(M)||M<0||allAmounts.some(a=>!Number.isFinite(a)||a<0)||customAmounts.some(c=>!c.name)||parts.length!==3||parts.some(v=>!Number.isInteger(v))){
+    $("err").textContent=allAmounts.some(a=>!Number.isFinite(a)||a<0)?"類別金額不可為負數，且必須輸入有效金額。":customAmounts.some(c=>!c.name)?"請填寫新增類別的名稱。":"請輸入有效的本月預算、已花金額與日期。";return}
+  const [y,mo,day]=parts, days=new Date(y,mo,0).getDate(), selected=new Date(y,mo-1,day);
+  if(!Number.isInteger(y)||mo<1||mo>12||day<1||day>days||selected.getFullYear()!==y||selected.getMonth()!==mo-1||selected.getDate()!==day){$("err").textContent="請選擇有效的年月日。";return}
+  const chosen={};
+  selectedAmounts.forEach(c=>{chosen[categoryProfiles[c.index].n]=c.amount;});
+  const amounts=categoryAmounts(P.cats,chosen,customAmounts.reduce((a,c)=>a+c.amount,0));
+  const {ess,non}=series(P,amounts);
+  const r=simulate({ess,non,months:P.months,scale:1,budget:B,spent:S,day,days,cut:$("cut").checked?0.1:0,n:10000,seed});
+  const sorted=Float64Array.from(r.totals).sort();
+  const p=r.p;
+  $("p").innerHTML=p>=0.995?"&gt;99<small>%</small>":p<0.005?"&lt;1<small>%</small>":`${Math.round(p*100)}<small>%</small>`;
+  $("verdict").textContent= S>B?"已經超出預算了。": p<0.2?"照目前的步調，大概不會超支。": p<0.5?"有風險，留意接下來的大額支出。": p<0.8?"比較可能超支，建議放慢腳步。":"照目前的步調，很可能會超支。";
+  const basic=basicMetrics(B,S,day,days);
+  $("allow").innerHTML= basic.dailyAllowance===null?"今天是月底":`${fmt(basic.dailyAllowance)}<small>元／天；（預算 − 已花）÷ 剩餘 ${basic.remainingDays} 天${S>B?"；目前已超支":""}</small>`;
+  $("range").textContent=`${fmt(quantile(sorted,.05))} – ${fmt(quantile(sorted,.95))}`;
+  const ds=Array.from(r.dep).filter(d=>d===d).sort((a,b)=>a-b);
+  $("dep").textContent= ds.length<r.totals.length*0.05?"多半不會超支": `${mo} 月 ${Math.round(quantile(ds,.5))} 日左右`;
+  const lin=basic.projectedMonthEnd;
+  $("lin").innerHTML=`${fmt(lin)}<small>目前日均 ${fmt(basic.currentDailyAverage)} 元 × 本月 ${days} 天；${lin>B?"簡單外推結果超支":"簡單外推結果未超支"}</small>`;
+  last={sorted,B}; draw();
+}
+
+const svg=$("svg"), tip=$("tip");
+function draw(){
+  if(!last) return;
+  const W=svg.clientWidth,H=svg.clientHeight,narrow=W<520;
+  const m={l:narrow?8:52,r:12,t:12,b:36}, w=W-m.l-m.r, h=H-m.t-m.b;
+  const {sorted,B}=last, lo=Math.min(quantile(sorted,.002),B*0.9), hi=Math.max(quantile(sorted,.998),B*1.1);
+  const nb=narrow?24:40, step=(hi-lo)/nb, bins=new Array(nb).fill(0);
+  for(const v of sorted){const i=Math.min(nb-1,Math.max(0,Math.floor((v-lo)/step)));bins[i]++}
+  const ymax=Math.max(...bins), x=v=>m.l+(v-lo)/(hi-lo)*w, bw=w/nb;
+  let s="";
+  const yt=[0,.5,1].map(f=>Math.round(ymax*f));
+  if(!narrow) s+=yt.map(v=>`<line x1="${m.l}" x2="${m.l+w}" y1="${m.t+h-v/ymax*h}" y2="${m.t+h-v/ymax*h}" stroke="color-mix(in srgb,var(--mintInk) 15%,transparent)"/><text x="${m.l-8}" y="${m.t+h-v/ymax*h+4}" text-anchor="end" font-size="12" fill="var(--mintInk)" opacity=".7">${(v/sorted.length*100).toFixed(1)}%</text>`).join("");
+  s+=bins.map((c,i)=>{const a=lo+i*step,bh=c/ymax*h,overB=a+step/2>B;
+    return `<rect data-i="${i}" x="${m.l+i*bw+1}" y="${m.t+h-bh}" width="${Math.max(1,bw-2)}" height="${bh}" rx="2" fill="${overB?"var(--over)":"var(--bar)"}"/>`}).join("");
+  s+=`<line x1="${x(B)}" x2="${x(B)}" y1="${m.t}" y2="${m.t+h}" stroke="var(--mintInk)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  s+=`<text x="${Math.min(x(B)+6,m.l+w-60)}" y="${m.t+14}" font-size="13" fill="var(--mintInk)">預算 ${fmt(B)}</text>`;
+  const ticks=narrow?3:5;
+  for(let k=0;k<=ticks;k++){const v=lo+(hi-lo)*k/ticks;s+=`<text x="${x(v)}" y="${H-12}" text-anchor="${k===0?"start":k===ticks?"end":"middle"}" font-size="12" fill="var(--mintInk)" opacity=".7">${fmt(v)}</text>`}
+  s+=bins.map((c,i)=>`<rect class="hit" data-i="${i}" x="${m.l+i*bw}" y="${m.t}" width="${bw}" height="${h}" fill="transparent"/>`).join("");
+  svg.innerHTML=s;
+  svg.onmousemove=e=>{const t=e.target.closest(".hit");if(!t){tip.style.opacity=0;return}
+    const i=+t.dataset.i,a=lo+i*step;
+    tip.textContent=`${fmt(a)}–${fmt(a+step)}：${(bins[i]/sorted.length*100).toFixed(1)}% 的模擬`;
+    const r=svg.getBoundingClientRect();tip.style.left=Math.min(e.clientX-r.left+12,W-tip.offsetWidth-4)+"px";tip.style.top=(e.clientY-r.top-34)+"px";tip.style.opacity=1};
+  svg.onmouseleave=()=>tip.style.opacity=0;
+}
+const ro=new ResizeObserver(draw); ro.observe(svg);
+
+$("addCategory").addEventListener("click",()=>{
+  const row=document.createElement("div"); row.className="custom-category";
+  const nameLabel=document.createElement("label"); nameLabel.className="custom-name"; nameLabel.textContent="類別名稱";
+  const name=document.createElement("input"); name.type="text"; name.maxLength=30; name.placeholder="輸入類別名稱"; nameLabel.append(name);
+  const amountLabel=document.createElement("label"); amountLabel.className="custom-amount"; amountLabel.textContent="本月預計（元）";
+  const amount=document.createElement("input"); amount.type="number"; amount.min="0"; amount.step="any"; amount.inputMode="decimal"; amount.value="0"; amountLabel.append(amount);
+  const remove=document.createElement("button"); remove.type="button"; remove.textContent="移除"; remove.addEventListener("click",()=>{row.remove();run()});
+  row.append(nameLabel,amountLabel,remove); customCategories.append(row); name.focus(); run();
+});
+customCategories.addEventListener("input",run);
+
+categoryOptions.addEventListener("change",e=>{
+  if(e.target.classList.contains("category-check")){
+    e.target.closest(".category-option").classList.toggle("selected",e.target.checked);
+  }
+  run();
+});
+categoryOptions.addEventListener("input",e=>{if(e.target.classList.contains("category-value"))run()});
+$("f").addEventListener("input",e=>{run()});
+$("f").addEventListener("submit",e=>e.preventDefault());
+$("again").addEventListener("click",()=>{seed++;run()});
+run();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+category,group,typical,mu,source_count,months_with_spend,preset_basis,taiwan_monthly
+餐飲外食,非必要,5400.0,0.2948,4,0.9762,illustrative_source_level_median,4049
+超市與日用品,必要,7900.0,0.2541,3,0.8095,illustrative_source_level_median,4427
+交通,必要,1900.0,0.068,4,0.9048,illustrative_source_level_median,2491
+服飾與購物,非必要,3800.0,0.1336,4,0.5476,illustrative_source_level_median,875
+居家用品,非必要,3900.0,0.1197,2,0.1786,illustrative_source_level_median,1226
+娛樂休閒與旅遊,非必要,2200.0,0.0969,4,0.7143,illustrative_source_level_median,1356
+醫療健康,必要,1300.0,0.0636,4,0.4762,illustrative_source_level_median,5148
+學習與教育,必要,200.0,0.0264,3,0.4405,illustrative_source_level_median,28
+通訊,必要,1400.0,0.0446,2,0.7381,illustrative_source_level_median,1428
+禮物與捐款,非必要,2200.0,0.0238,2,0.25,illustrative_source_level_median,
+其他,必要,2300.0,0.0848,3,0.7143,illustrative_source_level_median,1735
