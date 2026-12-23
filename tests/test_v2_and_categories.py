@@ -67,10 +67,10 @@ def test_category_map_has_unique_keys():
 @pytest.mark.skipif(not shutil.which("node"), reason="需要 Node.js")
 def test_calculator_js_matches_python():                      # 網頁 JavaScript 與 Python 的月底超支機率一致
     html = (ROOT / "site/calculator.html").read_text(encoding="utf-8")
-    P = json.loads(re.search(r"const PROFILES = (.*);\n", html).group(1))
+    P = json.loads(re.search(r"const PROFILES = (.*);\r?\n", html).group(1))
     amt = [c["typ"] for c in P["cats"]]
     js = ("const s=require('fs').readFileSync('site/calculator.html','utf8');"
-          "eval(s.match(/const PROFILES = .*;\\n/)[0].replace('const','var')+s.split('// SIM-START')[1].split('// SIM-END')[0].replace(/^.*\\n/,''));"
+          "eval(s.match(/const PROFILES = .*;/)[0].replace('const','var')+s.split('// SIM-START')[1].split('// SIM-END')[0].replace(/^[^\\n]*\\n/,''));"
           f"const a={json.dumps(amt)};const t=series(PROFILES,a);"
           "console.log(simulate({ess:t.ess,non:t.non,months:PROFILES.months,scale:1,budget:30000,spent:9000,day:10,days:30,cut:0,n:40000,seed:1}).p)")
     p_js = float(subprocess.check_output(["node", "-e", js], cwd=ROOT))
@@ -83,7 +83,7 @@ def test_calculator_js_matches_python():                      # 網頁 JavaScrip
 @pytest.mark.skipif(not shutil.which("node"), reason="需要 Node.js")
 def test_calculator_js_rejects_bad_budget():                  # 邊界：預算為 0 會丟出錯誤
     js = ("const s=require('fs').readFileSync('site/calculator.html','utf8');"
-          "eval(s.split('// SIM-START')[1].split('// SIM-END')[0].replace(/^.*\\n/,''));"
+          "eval(s.split('// SIM-START')[1].split('// SIM-END')[0].replace(/^[^\\n]*\\n/,''));"
           "try{simulate({budget:0,spent:0,day:1,days:30});console.log('no error')}catch(e){console.log('error')}")
     assert subprocess.check_output(["node", "-e", js], cwd=ROOT).decode().strip() == "error"
 

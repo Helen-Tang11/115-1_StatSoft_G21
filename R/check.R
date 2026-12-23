@@ -1,8 +1,7 @@
 # Independent base-R check of the month-by-month Monte Carlo and the past-rate baseline.
-# 在專案根目錄執行：Rscript R/check.R（RStudio：先 setwd("專案根目錄")，再 source("R/check.R")）。需先跑過 run_all。
-setwd("C:/115-1_StatSoft_G21")
-source("R/check.R")
-source("R/backtest.R")
+# Run from the project root (e.g. C:\Users\ASUS\Downloads\115-1_StatSoft_G21):
+#   Rscript R/check.R
+
 set.seed(20251203); n <- 3000
 d <- read.csv("data/processed/daily.csv")
 res <- NULL
@@ -30,5 +29,4 @@ r$py_mc <- as.numeric(py["mc_month_all", ]); r$py_base <- as.numeric(py["base_ra
 r$pass <- abs(r$mc - r$py_mc) < 0.01 & abs(r$base - r$py_base) < 0.001
 print(r); write.csv(r, "output/improved/r_vs_python.csv", row.names = FALSE)
 writeLines(capture.output(sessionInfo()), "output/improved/R_sessionInfo.txt")
-if (!all(r$pass)) stop("R 與 Python 的 Brier 差異超過容差")
-
+if (!all(r$pass)) stop("R 與 Python 的 Brier 差異超過門檻")

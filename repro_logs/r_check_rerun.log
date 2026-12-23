@@ -1,0 +1,28 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261223004415
+Username: LAPTOP-V0CRERJU\ASUS
+RunAs User: LAPTOP-V0CRERJU\ASUS
+Configuration Name: 
+Machine: LAPTOP-V0CRERJU (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 14404
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is .\repro_logs\r_check_rerun.log
+PS C:\Users\ASUS\Downloads\115-1_StatSoft_G21> Rscript -e "source('R/backtest.R'); source('R/check.R')"
+
+PS C:\Users\ASUS\Downloads\115-1_StatSoft_G21> TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+PS C:\Users\ASUS\Downloads\115-1_StatSoft_G21> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261223004442
+**********************
